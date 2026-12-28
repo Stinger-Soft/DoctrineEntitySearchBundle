@@ -37,7 +37,7 @@ class KnpResultSet extends ResultSetAdapter implements PaginatableResultSet {
 	 *
 	 * @param Query|QueryBuilder $items
 	 */
-	public function __construct(PaginatorInterface $paginator, $items, string $term = null) {
+	public function __construct(PaginatorInterface $paginator, $items, ?string $term = null) {
 		$this->query = $items;
 		$this->term = $term;
 		$this->paginator = $paginator;
@@ -59,7 +59,7 @@ class KnpResultSet extends ResultSetAdapter implements PaginatableResultSet {
 	 *
 	 * @see \StingerSoft\EntitySearchBundle\Model\ResultSetAdapter::getResults()
 	 */
-	public function getResults(int $offset = 0, int $limit = null): array {
+	public function getResults(int $offset = 0, ?int $limit = null): array {
 		$query = null;
 		if($this->query instanceof QueryBuilder) {
 			$query = $this->query->getQuery();
@@ -82,6 +82,9 @@ class KnpResultSet extends ResultSetAdapter implements PaginatableResultSet {
 		$content = !\is_array($content) ? $content : implode(' ', $content);
 		if($content === null) {
 			return null;
+		}
+		if($this->term === null || $this->term === '') {
+			return Utils::excerpt($content, '');
 		}
 		return Utils::highlight(Utils::excerpt($content, $this->term), $this->term);
 	}

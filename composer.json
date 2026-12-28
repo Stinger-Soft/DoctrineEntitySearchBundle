@@ -22,25 +22,31 @@
 	},
 	"license" : "Apache-2.0",
 	"require" : {
-		"php" : "^8.1",
-		"stinger-soft/entity-search-bundle" : "^2@dev",
+		"php" : "^8.2",
+		"doctrine/collections" : "^2.2||^3.0",
+		"doctrine/orm" : "^3.4",
+		"knplabs/knp-components" : "^4.4||^5.0",
 		"knplabs/knp-paginator-bundle" : "^6.0",
-		"stinger-soft/php-commons" : "^1"
+		"stinger-soft/entity-search-bundle" : "^2.0",
+		"stinger-soft/php-commons" : "^1.0",
+		"symfony/config" : "^6.4||^7.4",
+		"symfony/dependency-injection" : "^6.4||^7.4",
+		"symfony/http-kernel" : "^6.4||^7.4",
+		"symfony/yaml" : "^6.4||^7.4"
 	},
 	"require-dev" : {
-		"phpunit/phpunit" : "^9.5",
-		"php-coveralls/php-coveralls" : "^2.5",
-		"symfony/phpunit-bridge" : "^5.0||^6.0"
+		"ext-pdo_sqlite" : "*",
+		"doctrine/doctrine-bundle" : "^2.18||^3.0",
+		"phpunit/phpunit" : "^11.5.50",
+		"symfony/framework-bundle" : "^6.4||^7.4",
+		"symfony/twig-bundle" : "^6.4||^7.4",
+		"symfony/validator" : "^6.4||^7.4",
+		"symfony/var-exporter" : "^6.4||^7.4"
 	},
 	"extra" : {
 		"branch-alias" : {
 			"dev-master" : "1.2.x-dev",
 			"dev-develop" : "2.0.x-dev"
-		}
-	},
-	"config": {
-		"allow-plugins": {
-			"ocramius/package-versions": false
 		}
 	}
 }

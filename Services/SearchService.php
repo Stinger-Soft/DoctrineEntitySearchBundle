@@ -140,11 +140,11 @@ class SearchService extends AbstractSearchService {
 		$qb->orWhere('field.fieldName = :contentFieldName AND field.internalFieldValue LIKE :term');
 		$qb->setParameter('contentFieldName', \StingerSoft\EntitySearchBundle\Model\Document::FIELD_CONTENT);
 		$qb->setParameter('term', '%' . $search . '%');
-		$iterator = $qb->getQuery()->iterate(null, \Doctrine\ORM\Query::HYDRATE_SCALAR);
+		$iterator = $qb->getQuery()->toIterable(array(), \Doctrine\ORM\Query::HYDRATE_SCALAR);
 		$suggestions = array();
 		foreach($iterator as $res) {
 			//TODO remove whitespaces and some useless chars: .,;<>"+
-			$suggestions = array_merge($suggestions, array_filter(explode(' ', strip_tags($res[0]['internalFieldValue'])), function($word) use ($search) {
+			$suggestions = array_merge($suggestions, array_filter(explode(' ', strip_tags($res['internalFieldValue'])), function($word) use ($search) {
 				return stripos($word, $search) === 0;
 			}));
 			//TODO use phpcommons Utils:removeDuplicatesByComparator -> Version 1.1
