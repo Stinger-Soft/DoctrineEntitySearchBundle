@@ -14,7 +14,7 @@ namespace StingerSoft\DoctrineEntitySearchBundle\Tests\Model;
 
 use PHPUnit\Framework\TestCase;
 use StingerSoft\DoctrineEntitySearchBundle\Entity\Document;
-use StingerSoft\EntitySearchBundle\Tests\Fixtures\ORM\Beer;
+use StingerSoft\DoctrineEntitySearchBundle\Tests\Fixtures\ORM\Beer;
 
 class DocumentTest extends TestCase {
 
@@ -38,5 +38,12 @@ class DocumentTest extends TestCase {
 		$this->assertNotNull($doc->getFieldValue(Document::FIELD_EDITORS));
 		$this->assertContains('florian_meyer', $fields[Document::FIELD_EDITORS]);
 		$this->assertNull($doc->getFieldValue(Document::FIELD_ROLES));
+	}
+
+	public function testEntityId(): void {
+		$doc = new Document();
+		$this->assertNull($doc->getEntityId());
+		$doc->setEntityId(array('title' => 'S500', 'year' => 2016));
+		$this->assertSame(array('title' => 'S500', 'year' => 2016), $doc->getEntityId());
 	}
 }

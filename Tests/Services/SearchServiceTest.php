@@ -12,18 +12,18 @@
 
 namespace StingerSoft\DoctrineEntitySearchBundle\Tests\Services;
 
-use Doctrine\Persistence\Mapping\Driver\MappingDriverChain;
 use Doctrine\ORM\EntityManager;
-use Doctrine\ORM\Mapping\Driver\SimplifiedYamlDriver;
+use Knp\Component\Pager\ArgumentAccess\ArgumentAccessInterface;
 use Knp\Component\Pager\Paginator;
 use StingerSoft\DoctrineEntitySearchBundle\Entity\Document;
 use StingerSoft\DoctrineEntitySearchBundle\Entity\Field;
 use StingerSoft\EntitySearchBundle\Model\Query;
 use StingerSoft\EntitySearchBundle\Model\Result\FacetSetAdapter;
 use StingerSoft\EntitySearchBundle\Services\SearchService;
-use StingerSoft\EntitySearchBundle\Tests\AbstractORMTestCase;
-use StingerSoft\EntitySearchBundle\Tests\Fixtures\ORM\Beer;
-use StingerSoft\EntitySearchBundle\Tests\Fixtures\ORM\Car;
+use StingerSoft\DoctrineEntitySearchBundle\Tests\AbstractORMTestCase;
+use StingerSoft\DoctrineEntitySearchBundle\Tests\Fixtures\ORM\Beer;
+use StingerSoft\DoctrineEntitySearchBundle\Tests\Fixtures\ORM\Car;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class SearchServiceTest extends AbstractORMTestCase {
 
@@ -35,9 +35,9 @@ class SearchServiceTest extends AbstractORMTestCase {
 	 *
 	 * @see PHPUnit_Framework_TestCase::setUp()
 	 */
-	public function setUp(): void {
+	protected function setUp(): void {
 		parent::setUp();
-		$this->getMockSqliteEntityManager();
+		$this->createEntityManager();
 		$this->indexCount = 0;
 	}
 
@@ -45,10 +45,9 @@ class SearchServiceTest extends AbstractORMTestCase {
 	 *
 	 * @return \StingerSoft\DoctrineEntitySearchBundle\Services\SearchService
 	 */
-	protected function getSearchService(EntityManager $em = null): SearchService {
-		$dispatcher = $this->getMockBuilder('Symfony\Component\EventDispatcher\EventDispatcherInterface')->getMock();
-		$service = new \StingerSoft\DoctrineEntitySearchBundle\Services\SearchService(new Paginator($dispatcher));
-		$service->setObjectManager($em ?? $this->getMockSqliteEntityManager());
+	protected function getSearchService(?EntityManager $em = null): SearchService {
+		$service = new \StingerSoft\DoctrineEntitySearchBundle\Services\SearchService(new Paginator(new EventDispatcher(), $this->createStub(ArgumentAccessInterface::class)));
+		$service->setObjectManager($em ?? $this->createEntityManager());
 		return $service;
 	}
 
@@ -119,10 +118,7 @@ class SearchServiceTest extends AbstractORMTestCase {
 		$this->indexBeer($service, 'Haake Beck');
 		$this->indexBeer($service, 'Haake Beck');
 		$this->indexBeer($service, 'Haake Beck Kräusen');
-		$query = $this->getMockBuilder(Query::class)->setMethods(array(
-			'getSearchTerm'
-		))->getMock();
-		$query->method('getSearchTerm')->will($this->returnValue('Beck'));
+		$query = new Query('Beck');
 		$result = $service->search($query);
 		$this->assertCount(3, $result->getResults());
 
@@ -147,6 +143,26 @@ class SearchServiceTest extends AbstractORMTestCase {
 	 *
 	 * @see \StingerSoft\EntitySearchBundle\Tests\AbstractTestCase::getUsedEntityFixtures()
 	 */
+	public function testSearchWithFacets(): void {
+		$service = $this->getSearchService($this->em);
+		$this->indexBeer($service, 'Haake Beck');
+		$this->indexBeer($service, 'Haake Beck Kräusen');
+		$facets = array(\StingerSoft\EntitySearchBundle\Model\Document::FIELD_TYPE => array(Car::class));
+		$this->assertCount(0, $service->search(new Query('Beck', $facets))->getResults());
+		$facets = array(\StingerSoft\EntitySearchBundle\Model\Document::FIELD_TYPE => array(Beer::class));
+		$this->assertCount(2, $service->search(new Query('Beck', $facets))->getResults());
+		$this->assertCount(1, $service->search(new Query('Beck', $facets))->getResults(1, 1));
+	}
+
+	public function testExcerpt(): void {
+		$service = $this->getSearchService($this->em);
+		$document = $service->createEmptyDocumentFromEntity($this->indexBeer($service)[0]);
+		$this->assertNull($service->search(new Query('Hem'))->getExcerpt($document));
+		$document->addField(\StingerSoft\EntitySearchBundle\Model\Document::FIELD_CONTENT, 'A Hemelinger please');
+		$this->assertStringContainsString('<em>Hemelinger</em>', $service->search(new Query('Hemelinger'))->getExcerpt($document));
+		$this->assertStringContainsString('A Hemelinger', $service->search(new Query())->getExcerpt($document));
+	}
+
 	protected function getUsedEntityFixtures(): array {
 		return array(
 			Beer::class,
@@ -154,21 +170,5 @@ class SearchServiceTest extends AbstractORMTestCase {
 			Document::class,
 			Field::class,
 		);
-	}
-
-	protected function getMetadataDriverImplementation(): MappingDriverChain {
-		$driver = new MappingDriverChain();
-		$driver->setDefaultDriver(parent::getMetadataDriverImplementation());
-		$namespaces = array(
-			realpath(__DIR__ . '/../../Resources/config/doctrine/') => 'StingerSoft\DoctrineEntitySearchBundle\Entity',
-		);
-
-		$yamlDriver = new SimplifiedYamlDriver($namespaces);
-		$driver->addDriver($yamlDriver, 'StingerSoft\DoctrineEntitySearchBundle');
-		return $driver;
-	}
-
-	protected function getPaths(): array {
-		return array(realpath(__DIR__ . '/../../Entity'));
 	}
 }

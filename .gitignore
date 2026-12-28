@@ -3,4 +3,5 @@
 .buildpath
 /composer.lock
 /build/
+/.phpunit.cache/
 /.idea/

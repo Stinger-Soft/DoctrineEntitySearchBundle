@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" backupGlobals="false" backupStaticAttributes="false" colors="true" convertErrorsToExceptions="true" convertNoticesToExceptions="true" convertWarningsToExceptions="true" processIsolation="false" stopOnFailure="false" bootstrap="./Tests/bootstrap.php" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
-  <coverage>
-    <include>
-      <directory>.</directory>
-    </include>
-    <exclude>
-      <directory>./Resources</directory>
-      <directory>./Tests</directory>
-      <directory>./vendor</directory>
-    </exclude>
-  </coverage>
-  <php>
-    <env name="SYMFONY_DEPRECATIONS_HELPER" value="weak"/>
-  </php>
-  <testsuites>
-    <testsuite name="Doctrine EntitySearch Test Suite">
-      <directory>./Tests</directory>
-    </testsuite>
-  </testsuites>
-  <logging>
-    <junit outputFile="build/logs/junit.xml"/>
-  </logging>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         failOnWarning="true"
+         failOnDeprecation="true">
+	<testsuites>
+		<testsuite name="Doctrine Entity Search Bundle">
+			<directory>Tests</directory>
+		</testsuite>
+	</testsuites>
+	<source ignoreIndirectDeprecations="true">
+		<include>
+			<directory>DependencyInjection</directory>
+			<directory>Document</directory>
+			<directory>Entity</directory>
+			<directory>Model</directory>
+			<directory>Services</directory>
+			<file>StingerSoftDoctrineEntitySearchBundle.php</file>
+		</include>
+	</source>
+	<php>
+		<env name="DOCTRINE_DEPRECATIONS" value="trigger"/>
+	</php>
 </phpunit>

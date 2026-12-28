@@ -220,7 +220,8 @@ abstract class Document implements BaseDocument {
 	 * @see \StingerSoft\EntitySearchBundle\Model\Document::getEntityId()
 	 */
 	public function getEntityId() {
-		return \json_decode($this->entityId);
+		// Composite identifiers have to stay arrays, Doctrine cannot find entities by an object
+		return $this->entityId === null ? null : \json_decode($this->entityId, true);
 	}
 
 	/**

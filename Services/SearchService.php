@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace StingerSoft\DoctrineEntitySearchBundle\Services;
 
-use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\QueryBuilder;
 use Knp\Component\Pager\PaginatorInterface;
@@ -88,9 +87,9 @@ class SearchService extends AbstractSearchService {
 			throw new \RuntimeException('No Object manager set for searchservice!');
 		}
 		$em->persist($document);
-		$om->getUnitOfWork()->computeChangeSet($om->getClassMetadata(ClassUtils::getClass($document)), $document);
+		$om->getUnitOfWork()->computeChangeSet($om->getClassMetadata(get_class($document)), $document);
 		foreach($document->getInternalFields() as $field) {
-			$om->getUnitOfWork()->computeChangeSet($om->getClassMetadata(ClassUtils::getClass($field)), $field);
+			$om->getUnitOfWork()->computeChangeSet($om->getClassMetadata(get_class($field)), $field);
 		}
 	}
 
@@ -141,11 +140,11 @@ class SearchService extends AbstractSearchService {
 		$qb->orWhere('field.fieldName = :contentFieldName AND field.internalFieldValue LIKE :term');
 		$qb->setParameter('contentFieldName', \StingerSoft\EntitySearchBundle\Model\Document::FIELD_CONTENT);
 		$qb->setParameter('term', '%' . $search . '%');
-		$iterator = $qb->getQuery()->iterate(null, \Doctrine\ORM\Query::HYDRATE_SCALAR);
+		$iterator = $qb->getQuery()->toIterable(array(), \Doctrine\ORM\Query::HYDRATE_SCALAR);
 		$suggestions = array();
 		foreach($iterator as $res) {
 			//TODO remove whitespaces and some useless chars: .,;<>"+
-			$suggestions = array_merge($suggestions, array_filter(explode(' ', strip_tags($res[0]['internalFieldValue'])), function($word) use ($search) {
+			$suggestions = array_merge($suggestions, array_filter(explode(' ', strip_tags($res['internalFieldValue'])), function($word) use ($search) {
 				return stripos($word, $search) === 0;
 			}));
 			//TODO use phpcommons Utils:removeDuplicatesByComparator -> Version 1.1
